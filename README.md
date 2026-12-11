@@ -1,6 +1,6 @@
 # linkding-companion
 
-A Docker Compose stack uniting [Linkding](https://linkding.link/) with its companion ingest, OPML export, static-site-generator, and publishing containers.
+A Docker Compose companion stack for an existing [Linkding](https://linkding.link/) instance, uniting its inbound syncs, OPML export, static-site generators, and static-site publisher without bundling or managing Linkding itself.
 
 Every companion container follows one normalized one-shot interface:
 - **Env:** `LINKDING_URL`, `LINKDING_TOKEN` (and optional `CDP_URL`)
@@ -11,7 +11,6 @@ Every companion container follows one normalized one-shot interface:
 
 | Service | Direction | Purpose |
 |---|---|---|
-| `linkding` | Hub | Linkding bookmark server |
 | `orchestrator` | Control | Runs enabled jobs sequentially on `ORCHESTRATOR_SCHEDULE` |
 | `github-stars-linkding-sync` | Inbound | Syncs GitHub stars with `starred_at` backdating |
 | `printables-linkding-sync` | Inbound | Syncs Printables collections into Linkding |
@@ -24,13 +23,13 @@ Every companion container follows one normalized one-shot interface:
 
 ## Mode 1: Sequential Orchestrator (Recommended)
 
-Running the jobs one after another avoids overlapping CPU/I/O spikes and keeps Linkding responsive:
+Running the jobs one after another avoids overlapping CPU/I/O spikes and keeps your peer Linkding instance responsive:
 
 ```sh
 cp .env.example .env
-# Set HOST_STACK_DIR=$PWD, LINKDING_TOKEN, GITHUB_TOKEN, etc.
+# Set HOST_STACK_DIR=$PWD, LINKDING_URL, LINKDING_TOKEN, GITHUB_TOKEN, etc.
 
-docker compose --profile jobs build
+docker compose --profile jobs pull   # or --profile jobs build from sibling checkouts
 docker compose up -d
 ```
 
@@ -48,13 +47,7 @@ docker compose run --rm linkding-to-opml
 
 ## Mode 2: External Cron (Without the Orchestrator)
 
-If you prefer host cron or systemd timers over giving an orchestrator container access to `/var/run/docker.sock`, start only `linkding` and schedule the one-shot jobs externally:
-
-```sh
-docker compose up -d linkding
-```
-
-Example host crontab entries:
+If you prefer host cron or systemd timers over giving an orchestrator container access to `/var/run/docker.sock`, skip `docker compose up -d` and drive the one-shot jobs directly against your Linkding instance:
 
 ```cron
 15 * * * * cd /path/to/linkding-companion && docker compose run --rm github-stars-linkding-sync

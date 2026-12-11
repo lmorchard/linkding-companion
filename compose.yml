@@ -1,30 +1,10 @@
 services:
-  linkding:
-    image: ${LINKDING_IMAGE:-sissbruecker/linkding:latest}
-    container_name: linkding
-    restart: unless-stopped
-    ports:
-      - "${LINKDING_PORT:-19090}:9090"
-    environment:
-      LD_SUPERUSER_NAME: ${LD_SUPERUSER_NAME:-admin}
-      LD_SUPERUSER_PASSWORD: ${LD_SUPERUSER_PASSWORD:-changeme}
-    volumes:
-      - ${DATA_DIR:-./data}/linkding:/etc/linkding/data
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9090/health || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-
   orchestrator:
     build: ./orchestrator
     image: ${ORCHESTRATOR_IMAGE:-ghcr.io/lmorchard/linkding-companion-orchestrator:latest}
     pull_policy: missing
     container_name: linkding-orchestrator
     restart: unless-stopped
-    depends_on:
-      linkding:
-        condition: service_healthy
     environment:
       COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-linkding-companion}
       HOST_STACK_DIR: ${HOST_STACK_DIR:?Set HOST_STACK_DIR to the host path of this stack (e.g. $PWD)}
@@ -50,11 +30,8 @@ services:
     build: ${GITHUB_STARS_CONTEXT:-../github-stars-linkding-sync}
     image: ${GITHUB_STARS_IMAGE:-ghcr.io/lmorchard/github-stars-linkding-sync:latest}
     pull_policy: missing
-    depends_on:
-      linkding:
-        condition: service_healthy
     environment:
-      LINKDING_URL: ${LINKDING_URL:-http://linkding:9090}
+      LINKDING_URL: ${LINKDING_URL:-}
       LINKDING_TOKEN: ${LINKDING_TOKEN:-}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       LINKDING_SHARED: ${GITHUB_SHARED:-true}
@@ -69,11 +46,8 @@ services:
     build: ${PRINTABLES_CONTEXT:-../printables-linkding-sync}
     image: ${PRINTABLES_IMAGE:-ghcr.io/lmorchard/printables-linkding-sync:latest}
     pull_policy: missing
-    depends_on:
-      linkding:
-        condition: service_healthy
     environment:
-      LINKDING_URL: ${LINKDING_URL:-http://linkding:9090}
+      LINKDING_URL: ${LINKDING_URL:-}
       LINKDING_TOKEN: ${LINKDING_TOKEN:-}
       PRINTABLES_USER_ID: ${PRINTABLES_USER_ID:-1445643}
       MAX_CREATES: ${MAX_CREATES:-25}
@@ -85,11 +59,8 @@ services:
     build: ${YOUTUBE_CONTEXT:-../youtube-to-linkding}
     image: ${YOUTUBE_IMAGE:-ghcr.io/lmorchard/youtube-to-linkding:latest}
     pull_policy: missing
-    depends_on:
-      linkding:
-        condition: service_healthy
     environment:
-      LINKDING_URL: ${LINKDING_URL:-http://linkding:9090}
+      LINKDING_URL: ${LINKDING_URL:-}
       LINKDING_TOKEN: ${LINKDING_TOKEN:-}
       CDP_URL: ${CDP_URL:-}
       OPML_OUT: ${YOUTUBE_OPML_OUT:-}
@@ -105,11 +76,8 @@ services:
     build: ${LINKDING_TO_OPML_CONTEXT:-../linkding-to-opml}
     image: ${LINKDING_TO_OPML_IMAGE:-ghcr.io/lmorchard/linkding-to-opml:latest}
     pull_policy: missing
-    depends_on:
-      linkding:
-        condition: service_healthy
     environment:
-      LINKDING_URL: ${LINKDING_URL:-http://linkding:9090}
+      LINKDING_URL: ${LINKDING_URL:-}
       LINKDING_TOKEN: ${LINKDING_TOKEN:-}
       LINKDING_TO_OPML_TAGS: ${OPML_TAGS:-feeds:subscriptions}
       LINKDING_TO_OPML_CACHE_FILE_PATH: /data/linkding-to-opml.gob
@@ -123,11 +91,8 @@ services:
     build: ${TOOLS_SSG_CONTEXT:-../tools.lmorchard.com}
     image: ${TOOLS_SSG_IMAGE:-ghcr.io/lmorchard/tools.lmorchard.com:latest}
     pull_policy: missing
-    depends_on:
-      linkding:
-        condition: service_healthy
     environment:
-      LINKDING_URL: ${LINKDING_URL:-http://linkding:9090}
+      LINKDING_URL: ${LINKDING_URL:-}
       LINKDING_TOKEN: ${LINKDING_TOKEN:-}
       TOOLS_LINKDING_TAG: ${TOOLS_LINKDING_TAG:-tools.lmorchard.com}
       TOOLS_SITE_URL: ${TOOLS_SITE_URL:-https://tools.lmorchard.com}
@@ -142,11 +107,8 @@ services:
     build: ${WISHLIST_SSG_CONTEXT:-../linkding-wishlist-ssg}
     image: ${WISHLIST_SSG_IMAGE:-ghcr.io/lmorchard/linkding-wishlist-ssg:latest}
     pull_policy: missing
-    depends_on:
-      linkding:
-        condition: service_healthy
     environment:
-      LINKDING_URL: ${LINKDING_URL:-http://linkding:9090}
+      LINKDING_URL: ${LINKDING_URL:-}
       LINKDING_TOKEN: ${LINKDING_TOKEN:-}
       CDP_URL: ${CDP_URL:-}
       SYNC_AMAZON: ${WISHLIST_SYNC_AMAZON:-true}
@@ -164,11 +126,8 @@ services:
     build: ${LINKDING_SSG_CONTEXT:-../linkding-ssg}
     image: ${LINKDING_SSG_IMAGE:-ghcr.io/lmorchard/linkding-ssg:latest}
     pull_policy: missing
-    depends_on:
-      linkding:
-        condition: service_healthy
     environment:
-      LINKDING_URL: ${LINKDING_URL:-http://linkding:9090}
+      LINKDING_URL: ${LINKDING_URL:-}
       LINKDING_TOKEN: ${LINKDING_TOKEN:-}
       LINKDING_SNAPSHOT_PATH: /data/bookmarks.json
       LINKDING_OUTPUT_DIR: /out
