@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-STACK_FILE="/stack/compose.yml"
 PROJECT_DIR="${HOST_STACK_DIR:?HOST_STACK_DIR must be set}"
 STATE_DIR="/state"
 COUNTER_FILE="$STATE_DIR/tick-count"
@@ -18,6 +17,11 @@ echo "=== linkding-companion pipeline tick #$tick started: $(date -u '+%Y-%m-%dT
 
 failures=0
 
+COMPOSE_FILES=(-f /stack/compose.yml)
+if [ -f /stack/compose.override.yml ]; then
+    COMPOSE_FILES+=(-f /stack/compose.override.yml)
+fi
+
 ENV_ARGS=()
 if [ -f /stack/.env ]; then
     ENV_ARGS=(--env-file /stack/.env)
@@ -27,7 +31,7 @@ run_step() {
     local name="$1"
     shift
     echo "--- step: $name ---"
-    if docker compose -f "$STACK_FILE" "${ENV_ARGS[@]}" --project-directory "$PROJECT_DIR" run --rm --no-deps "$name" "$@"; then
+    if docker compose "${COMPOSE_FILES[@]}" "${ENV_ARGS[@]}" --project-directory "$PROJECT_DIR" run --rm --no-deps "$name" "$@"; then
         echo "--- step $name: ok ---"
         return 0
     else

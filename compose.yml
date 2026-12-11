@@ -117,6 +117,8 @@ services:
       WISHLIST_NORMAL_CAP: ${WISHLIST_NORMAL_CAP:-50}
       LINKDING_WISHLIST_STORE: /data/wishlist.db
       LINKDING_WISHLIST_OUT: /out
+      LINKDING_WISHLIST_SITE_TITLE: ${LINKDING_WISHLIST_SITE_TITLE:-Wishlist}
+      LINKDING_WISHLIST_PAGES_DIR: ${LINKDING_WISHLIST_PAGES_DIR:-}
     volumes:
       - ${DATA_DIR:-./data}/wishlist:/data
       - ${OUT_DIR:-./out}/wishlist.lmorchard.com:/out
@@ -131,6 +133,8 @@ services:
       LINKDING_TOKEN: ${LINKDING_TOKEN:-}
       LINKDING_SNAPSHOT_PATH: /data/bookmarks.json
       LINKDING_OUTPUT_DIR: /out
+      LINKDING_SITE_TITLE: ${LINKDING_SITE_TITLE:-Bookmarks}
+      LINKDING_ASSET_DIRS: ${LINKDING_ASSET_DIRS:-}
     volumes:
       - ${DATA_DIR:-./data}/linkding-ssg:/data
       - ${OUT_DIR:-./out}/links.lmorchard.com:/out
