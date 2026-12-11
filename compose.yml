@@ -18,6 +18,7 @@ services:
       ENABLE_LINKDING_SSG: ${ENABLE_LINKDING_SSG:-true}
       ENABLE_PUBLISH: ${ENABLE_PUBLISH:-false}
       LINKDING_SSG_EVERY_N: ${LINKDING_SSG_EVERY_N:-2}
+      YOUTUBE_EVERY_N: ${YOUTUBE_EVERY_N:-24}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - .:/stack:ro
@@ -64,6 +65,7 @@ services:
       LINKDING_TOKEN: ${LINKDING_TOKEN:-}
       CDP_URL: ${CDP_URL:-}
       OPML_OUT: ${YOUTUBE_OPML_OUT:-}
+      MIN_CHANNELS: ${YOUTUBE_MIN_CHANNELS:-1}
       MAX_CREATES: ${MAX_CREATES:-25}
     volumes:
       - ${DATA_DIR:-./data}/youtube:/data

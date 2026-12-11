@@ -44,7 +44,11 @@ run_step() {
 # 1. Inbound syncs (write to Linkding sequentially)
 [ "${ENABLE_GITHUB_STARS:-true}" = "true" ] && run_step github-stars-linkding-sync || true
 [ "${ENABLE_PRINTABLES:-true}" = "true" ] && run_step printables-linkding-sync || true
-[ "${ENABLE_YOUTUBE:-false}" = "true" ] && run_step youtube-to-linkding || true
+
+youtube_every_n="${YOUTUBE_EVERY_N:-24}"
+if [ "${ENABLE_YOUTUBE:-false}" = "true" ] && [ "$((tick % youtube_every_n))" -eq 1 -o "$youtube_every_n" -le 1 ]; then
+    run_step youtube-to-linkding || true
+fi
 
 # 2. OPML export
 [ "${ENABLE_OPML:-true}" = "true" ] && run_step linkding-to-opml || true
