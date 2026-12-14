@@ -121,6 +121,9 @@ services:
       LINKDING_WISHLIST_OUT: /out
       LINKDING_WISHLIST_SITE_TITLE: ${LINKDING_WISHLIST_SITE_TITLE:-Wishlist}
       LINKDING_WISHLIST_PAGES_DIR: ${LINKDING_WISHLIST_PAGES_DIR:-}
+      # Emits a deferred <script> for the gift-claim overlay. Absolute URL:
+      # the shim is served from outpost-storage, a different origin.
+      LINKDING_WISHLIST_OVERLAY_SCRIPT: ${LINKDING_WISHLIST_OVERLAY_SCRIPT:-}
     volumes:
       - ${DATA_DIR:-./data}/wishlist:/data
       - ${OUT_DIR:-./out}/wishlist.lmorchard.com:/out
