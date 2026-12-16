@@ -50,6 +50,18 @@ if [ "${ENABLE_YOUTUBE:-false}" = "true" ] && [ "$((tick % youtube_every_n))" -e
     run_step youtube-to-linkding || true
 fi
 
+# Push queued watch-later bookmarks into the YouTube playlist. Runs after the
+# inbound syncs so a video queued this tick can go out this tick, and before
+# the OPML export so the ordering of Linkding writes stays predictable.
+#
+# Default hourly (EVERY_N=1) because the queue is small and the job is cheap:
+# one Linkding query plus one API call per new video. A dead OAuth grant makes
+# the step exit 3 and fire an ntfy alert without touching the queue.
+watchlater_every_n="${YOUTUBE_WATCHLATER_EVERY_N:-1}"
+if [ "${ENABLE_YOUTUBE_WATCHLATER:-false}" = "true" ] && [ "$((tick % watchlater_every_n))" -eq 1 -o "$watchlater_every_n" -le 1 ]; then
+    run_step youtube-watchlater || true
+fi
+
 # 2. OPML export
 [ "${ENABLE_OPML:-true}" = "true" ] && run_step linkding-to-opml || true
 
