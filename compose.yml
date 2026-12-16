@@ -17,8 +17,10 @@ services:
       ENABLE_WISHLIST_SSG: ${ENABLE_WISHLIST_SSG:-true}
       ENABLE_LINKDING_SSG: ${ENABLE_LINKDING_SSG:-true}
       ENABLE_PUBLISH: ${ENABLE_PUBLISH:-false}
+      ENABLE_YOUTUBE_WATCHLATER: ${ENABLE_YOUTUBE_WATCHLATER:-false}
       LINKDING_SSG_EVERY_N: ${LINKDING_SSG_EVERY_N:-2}
       YOUTUBE_EVERY_N: ${YOUTUBE_EVERY_N:-24}
+      YOUTUBE_WATCHLATER_EVERY_N: ${YOUTUBE_WATCHLATER_EVERY_N:-1}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - .:/stack:ro
@@ -70,6 +72,42 @@ services:
     volumes:
       - ${DATA_DIR:-./data}/youtube:/data
       - ${OUT_DIR:-./out}:/out
+
+  # Pushes Linkding `watch-later` bookmarks into a YouTube playlist. Not
+  # Watch Later: the Data API refuses `WL` (playlistOperationUnsupported), so
+  # this targets an ordinary playlist the account owns. No browser involved.
+  #
+  # The OAuth grant is a *user* token, not a service account -- playlist items
+  # belong to a person. A consumer account can only use External user type,
+  # where Testing expires refresh tokens after 7 days, so expect a periodic
+  # re-auth. The job exits 3 and fires an ntfy alert rather than retiring the
+  # queue when that happens.
+  youtube-watchlater:
+    profiles: ["jobs"]
+    build: ${WATCHLATER_CONTEXT:-../linkding-to-youtube}
+    image: ${WATCHLATER_IMAGE:-ghcr.io/lmorchard/linkding-to-youtube:latest}
+    pull_policy: missing
+    environment:
+      LINKDING_URL: ${LINKDING_URL:-}
+      LINKDING_TOKEN: ${LINKDING_TOKEN:-}
+      YT_CLIENT_SECRET: /secrets/client_secret.json
+      YT_TOKEN: /secrets/token.json
+      YT_PLAYLIST_ID: ${WATCHLATER_PLAYLIST_ID:-}
+      WATCHLATER_TAG: ${WATCHLATER_TAG:-watch-later}
+      WATCHLATER_RETRY_CEILING: ${WATCHLATER_RETRY_CEILING:-3}
+      WATCHLATER_MAX_PER_RUN: ${WATCHLATER_MAX_PER_RUN:-25}
+      WATCHLATER_STATE_FILE: /data/watchlater-state.json
+      # Alerting on the dead-token case. Optional: with these unset the job
+      # still exits 3 and logs loudly, just without a push.
+      NTFY_SERVER_URL: ${NTFY_SERVER_URL:-}
+      NTFY_TOPIC: ${NTFY_TOPIC:-}
+      NTFY_ACCESS_TOKEN: ${NTFY_ACCESS_TOKEN:-}
+    volumes:
+      - ${DATA_DIR:-./data}/watchlater:/data
+      # Read-only: the job must never rewrite its own refresh token. The token
+      # is refreshed in memory and the rotated access token is not persisted,
+      # so a bad run cannot destroy the credential.
+      - ${WATCHLATER_SECRETS_DIR:-./secrets/youtube}:/secrets:ro
 
   # --- Outbound bridges & static site generators (read-only on Linkding) ---
 

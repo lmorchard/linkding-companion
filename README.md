@@ -15,6 +15,7 @@ Every companion container follows one normalized one-shot interface:
 | `github-stars-linkding-sync` | Inbound | Syncs GitHub stars with `starred_at` backdating |
 | `printables-linkding-sync` | Inbound | Syncs Printables collections into Linkding |
 | `youtube-to-linkding` | Inbound | Scrapes signed-in YouTube subscriptions via `agent-browser` CDP |
+| `youtube-watchlater` | Outbound | Pushes Linkding `watch-later` bookmarks into a playlist the account owns |
 | `linkding-to-opml` | Outbound | Exports tagged bookmarks into `/out/opml/feeds.opml` |
 | `tools-ssg` | Outbound | Builds `tools.lmorchard.com` into `/out/tools.lmorchard.com` |
 | `linkding-wishlist-ssg` | Outbound | Scrapes prices & builds wishlist into `/out/wishlist.lmorchard.com` |
