@@ -1,0 +1,30 @@
+# Views produced by the `linkding-to-opml` step of the hourly pipeline.
+#
+# Both views come out of ONE paged fetch and ONE feed-discovery pass, so
+# producing the blogroll alongside the feed list costs almost nothing extra.
+#
+# Output paths are CONTAINER paths. compose.override.yml maps them onto the
+# host, because the two destinations are different directories:
+#   /out   -> feedspool's data dir, where feeds.d/*.opml are read
+#   /links -> the links.lmorchard.com out dir that outpost-publish serves
+#
+# ORDER IS LOAD-BEARING. A view that selects no feeds aborts the export, and
+# views earlier in the list are already written at that point. So the private
+# feed list comes first: if the blogroll ever selects nothing, feedspool's list
+# has already been written and is not disturbed.
+
+views:
+  # The private feed list that feedspool and lmorchard.com consume. Ungated on
+  # purpose: it is never served to visitors, and must include every subscribed
+  # feed whether or not it is shared.
+  - output: /out/feeds.d/main.opml
+    title: Feeds exported from Linkding
+    tags: [feeds:subscriptions]
+    shared_only: false
+
+  # The published blogroll. shared_only keeps unshared bookmarks off a public
+  # page; the extra tag narrows it to the feeds worth showing.
+  - output: /links/blogroll.opml
+    title: Blogroll
+    tags: [feeds:subscriptions, blogroll]
+    shared_only: true

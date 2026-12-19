@@ -1,0 +1,49 @@
+# Host-specific bind mounts for the linkding-companion stack.
+#
+# These are absolute host paths, so they cannot live in compose.yml (which is
+# host-independent). They are tracked anyway: leaving them untracked is how a
+# missing mount stays invisible until the artifact it should have delivered is
+# silently absent. A path here that no longer matches the host fails loudly at
+# `docker compose up`, which is the property worth having.
+#
+# Compose auto-loads this file next to compose.yml, so it is applied on every
+# invocation without a flag.
+#
+# Migration note: on a host that already had an UNTRACKED compose.override.yml,
+# `git pull` will refuse to overwrite it. Back it up and remove it first:
+#   mv compose.override.yml compose.override.yml.pre-tracking
+#   git pull
+
+services:
+  youtube-to-linkding:
+    volumes:
+      - /home/lmorchard/docker/linkding-companion/data/youtube:/data
+      - /home/lmorchard/docker/feedspool/data:/out
+
+  linkding-to-opml:
+    volumes:
+      # Discovery cache, persistent across runs.
+      - /home/lmorchard/docker/linkding-companion/data/linkding-to-opml:/data
+      # /out holds the private feed list (feeds.d/main.opml). It is remapped to
+      # feedspool's data dir rather than this stack's own out/ because feedspool
+      # reads that directory directly.
+      - /home/lmorchard/docker/feedspool/data:/out
+      # /links is where the published blogroll goes: the links.lmorchard.com out
+      # dir that outpost-publish serves. A separate mount because the two
+      # destinations are different directories; without it blogroll.opml is
+      # written inside the container and lost on the next run.
+      - /home/lmorchard/docker/linkding-companion/out/links.lmorchard.com:/links
+
+  linkding-ssg:
+    volumes:
+      - /home/lmorchard/docker/linkding-companion/data/linkding-ssg:/data
+      - /home/lmorchard/docker/linkding-companion/out/links.lmorchard.com:/out
+      - /home/lmorchard/docker/linkding/data/favicons:/assets/favicons:ro
+      - /home/lmorchard/docker/linkding/data/previews:/assets/previews:ro
+
+  outpost-publish:
+    volumes:
+      - /home/lmorchard/docker/linkding-companion/out:/out:ro
+      - /home/lmorchard/.ssh:/keys:ro
+      - /home/lmorchard/docker/linkding-companion/sites.yaml:/config/sites.yaml:ro
+      - /home/lmorchard/.local/state/outpost-publish:/var/lock/outpost-publish

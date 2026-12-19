@@ -119,12 +119,18 @@ services:
     environment:
       LINKDING_URL: ${LINKDING_URL:-}
       LINKDING_TOKEN: ${LINKDING_TOKEN:-}
-      LINKDING_TO_OPML_TAGS: ${OPML_TAGS:-feeds:subscriptions}
       LINKDING_TO_OPML_CACHE_FILE_PATH: /data/linkding-to-opml.gob
-      LINKDING_TO_OPML_OUTPUT: /out/feeds.opml
+      # A views file supersedes OUTPUT and TAGS: it declares every OPML this
+      # step produces, so the feed list and the published blogroll come out of
+      # one fetch and one discovery pass. Mounted read-only below.
+      LINKDING_TO_OPML_VIEWS_FILE: /config/views.yaml
+      # Kept as the single-view fallback. Unset the views file to fall back to
+      # one OPML at this path without editing anything else.
+      LINKDING_TO_OPML_OUTPUT: /out/feeds.d/main.opml
     volumes:
       - ${DATA_DIR:-./data}/linkding-to-opml:/data
       - ${OUT_DIR:-./out}/opml:/out
+      - ./views.yaml:/config/views.yaml:ro
 
   tools-ssg:
     profiles: ["jobs"]
