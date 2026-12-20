@@ -129,6 +129,12 @@ services:
       # Kept as the single-view fallback. Unset the views file to fall back to
       # one OPML at this path without editing anything else.
       LINKDING_TO_OPML_OUTPUT: /out/feeds.d/main.opml
+      # Optional freshness sidecar from feedspool's `export --format json`,
+      # mounted read-only from feedspool's data dir (see compose.override.yml).
+      # Merges feedspool:lastPost hints into each outline so the published
+      # blogroll can sort by recency. Unset or absent the export is
+      # byte-identical to before, and a missing file only warns.
+      LINKDING_TO_OPML_FEEDSPOOL_METADATA: ${LINKDING_TO_OPML_FEEDSPOOL_METADATA:-}
     volumes:
       - ${DATA_DIR:-./data}/linkding-to-opml:/data
       - ${OUT_DIR:-./out}/opml:/out
@@ -222,6 +228,7 @@ services:
       LEMMY_USERNAME: ${LEMMY_USERNAME:-}
       LEMMY_PASSWORD: ${LEMMY_PASSWORD:-}
       LEMMY_TOTP_TOKEN: ${LEMMY_TOTP_TOKEN:-}
+      LEMMY_TOTP_SECRET: ${LEMMY_TOTP_SECRET:-}
       LEMMY_JWT: ${LEMMY_JWT:-}
       LEMMY_LANGUAGE_ID: ${LEMMY_LANGUAGE_ID:-37}
       LEMMY_SINCE: ${LEMMY_SINCE:-}
