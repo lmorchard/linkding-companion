@@ -18,9 +18,11 @@ services:
       ENABLE_LINKDING_SSG: ${ENABLE_LINKDING_SSG:-true}
       ENABLE_PUBLISH: ${ENABLE_PUBLISH:-false}
       ENABLE_YOUTUBE_WATCHLATER: ${ENABLE_YOUTUBE_WATCHLATER:-false}
+      ENABLE_LEMMY: ${ENABLE_LEMMY:-false}
       LINKDING_SSG_EVERY_N: ${LINKDING_SSG_EVERY_N:-2}
       YOUTUBE_EVERY_N: ${YOUTUBE_EVERY_N:-24}
       YOUTUBE_WATCHLATER_EVERY_N: ${YOUTUBE_WATCHLATER_EVERY_N:-1}
+      LEMMY_EVERY_N: ${LEMMY_EVERY_N:-1}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - .:/stack:ro
@@ -204,3 +206,30 @@ services:
       - ${OUT_DIR:-./out}:/out:ro
       - ${KEYS_DIR:-./keys}:/keys:ro
       - ${PUBLISH_CONFIG:-./sites.yaml}:/config/sites.yaml:ro
+
+  linkding-to-lemmy:
+    profiles: ["jobs"]
+    build: ${LEMMY_CONTEXT:-../linkding-to-lemmy}
+    image: ${LEMMY_IMAGE:-ghcr.io/lmorchard/linkding-to-lemmy:latest}
+    pull_policy: missing
+    environment:
+      LINKDING_URL: ${LINKDING_URL:-}
+      LINKDING_TOKEN: ${LINKDING_TOKEN:-}
+      ENABLE_LINKDING: ${ENABLE_LINKDING:-true}
+      BLOG_RSS_URL: ${BLOG_RSS_URL:-https://blog.lmorchard.com/index.rss}
+      LEMMY_INSTANCE: ${LEMMY_INSTANCE:-https://lemmy.world}
+      LEMMY_COMMUNITY: ${LEMMY_COMMUNITY:-lmorchard}
+      LEMMY_USERNAME: ${LEMMY_USERNAME:-}
+      LEMMY_PASSWORD: ${LEMMY_PASSWORD:-}
+      LEMMY_TOTP_TOKEN: ${LEMMY_TOTP_TOKEN:-}
+      LEMMY_JWT: ${LEMMY_JWT:-}
+      LEMMY_LANGUAGE_ID: ${LEMMY_LANGUAGE_ID:-37}
+      LEMMY_SINCE: ${LEMMY_SINCE:-}
+      LEMMY_MAX_PER_RUN: ${LEMMY_MAX_PER_RUN:-2}
+      LEMMY_LINKDING_MAX_PER_DAY: ${LEMMY_LINKDING_MAX_PER_DAY:-3}
+      LEMMY_EXCLUDE_TAGS: ${LEMMY_EXCLUDE_TAGS:-youtube-channel,github-star,printables}
+      LEMMY_REQUIRE_TAGS: ${LEMMY_REQUIRE_TAGS:-}
+      LEMMY_DRY_RUN: ${LEMMY_DRY_RUN:-false}
+      LEMMY_STATE_FILE: /data/lemmy-state.json
+    volumes:
+      - ${DATA_DIR:-./data}/lemmy:/data

@@ -79,5 +79,11 @@ if [ "${ENABLE_PUBLISH:-false}" = "true" ]; then
     run_step outpost-publish publish --all --verbose || true
 fi
 
+# 5. Social/forum syndication (reads Linkding + blog RSS; runs after site publish)
+lemmy_every_n="${LEMMY_EVERY_N:-1}"
+if [ "${ENABLE_LEMMY:-false}" = "true" ] && [ "$((tick % lemmy_every_n))" -eq 1 -o "$lemmy_every_n" -le 1 ]; then
+    run_step linkding-to-lemmy || true
+fi
+
 echo "=== linkding-companion pipeline finished (failures=$failures): $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
 [ "$failures" -eq 0 ]

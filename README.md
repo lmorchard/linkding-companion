@@ -21,6 +21,7 @@ Every companion container follows one normalized one-shot interface:
 | `linkding-wishlist-ssg` | Outbound | Scrapes prices & builds wishlist into `/out/wishlist.lmorchard.com` |
 | `linkding-ssg` | Outbound | Builds searchable archive + Pagefind into `/out/links.lmorchard.com` |
 | `outpost-publish` | Publish | Publishes `/out/<site>` to static hosting via key-isolated `rsync` |
+| `linkding-to-lemmy` | Outbound | Posts shared Linkding notes & blog RSS entries to Lemmy |
 
 ## Mode 1: Sequential Orchestrator (Recommended)
 
