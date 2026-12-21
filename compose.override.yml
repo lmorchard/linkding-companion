@@ -33,6 +33,11 @@ services:
       # destinations are different directories; without it blogroll.opml is
       # written inside the container and lost on the next run.
       - /home/lmorchard/docker/linkding-companion/out/links.lmorchard.com:/links
+      # The freshness sidecar, read-only at the path LINKDING_TO_OPML_FEEDSPOOL_METADATA
+      # names. feedspool's own data dir, so the file it writes is the file read
+      # here -- no copy step. Read-only on purpose: this job must never write
+      # to feedspool's dir.
+      - /home/lmorchard/docker/feedspool/data:/feedspool:ro
 
   linkding-ssg:
     volumes:
