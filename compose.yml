@@ -236,6 +236,7 @@ services:
       LEMMY_LINKDING_MAX_PER_DAY: ${LEMMY_LINKDING_MAX_PER_DAY:-8}
       LEMMY_EXCLUDE_TAGS: ${LEMMY_EXCLUDE_TAGS:-youtube-channel,github-star,printables}
       LEMMY_REQUIRE_TAGS: ${LEMMY_REQUIRE_TAGS:-}
+      LEMMY_REQUIRE_NOTES: ${LEMMY_REQUIRE_NOTES:-false}
       LEMMY_DRY_RUN: ${LEMMY_DRY_RUN:-false}
       LEMMY_STATE_FILE: /data/lemmy-state.json
     volumes:
