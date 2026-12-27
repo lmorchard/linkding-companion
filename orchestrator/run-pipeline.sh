@@ -5,6 +5,14 @@ PROJECT_DIR="${HOST_STACK_DIR:?HOST_STACK_DIR must be set}"
 STATE_DIR="/state"
 COUNTER_FILE="$STATE_DIR/tick-count"
 
+# linkding-ssg renders into /out, and a manual run on the host can start at any
+# time. Both sides take this one lock file, so a tick waits for the human
+# instead of building on top of the same output. The host path is
+# <stack>/data/orchestrator/linkding-ssg.lock; the manual command is documented
+# next to the linkding-ssg service in compose.yml.
+SSG_LOCK="$STATE_DIR/linkding-ssg.lock"
+SSG_LOCK_TIMEOUT="${LINKDING_SSG_LOCK_TIMEOUT:-1800}"
+
 mkdir -p "$STATE_DIR"
 tick=0
 if [ -f "$COUNTER_FILE" ]; then
@@ -27,18 +35,51 @@ if [ -f /stack/.env ]; then
     ENV_ARGS=(--env-file /stack/.env)
 fi
 
+# run_step [--lock FILE SECONDS] NAME [ARGS...]
+#
+# Runs one compose service. With --lock, the step first waits up to SECONDS for
+# FILE, so a manual host run holding the same lock makes the tick wait rather
+# than collide. A lock that stays busy past the timeout fails the step loudly.
+# BusyBox flock has no -w (only -n or wait forever), so the bound comes from
+# timeout: it interrupts the blocking flock(2) with SIGTERM.
 run_step() {
+    local lock="" wait_seconds=0
+    if [ "${1:-}" = "--lock" ]; then
+        lock="$2"
+        wait_seconds="$3"
+        shift 3
+    fi
     local name="$1"
     shift
+
     echo "--- step: $name ---"
-    if docker compose "${COMPOSE_FILES[@]}" "${ENV_ARGS[@]}" --project-directory "$PROJECT_DIR" run --rm --no-deps "$name" "$@"; then
+
+    local fd
+    if [ -n "$lock" ]; then
+        exec {fd}>"$lock"
+        if ! timeout "$wait_seconds" flock "$fd"; then
+            exec {fd}>&-
+            echo "--- step $name: FAILED (lock $lock still held after ${wait_seconds}s) ---" >&2
+            failures=$((failures + 1))
+            return 1
+        fi
+        echo "waiting done: holding $lock for $name"
+    fi
+
+    local rc=0
+    docker compose "${COMPOSE_FILES[@]}" "${ENV_ARGS[@]}" --project-directory "$PROJECT_DIR" run --rm --no-deps "$name" "$@" || rc=$?
+
+    if [ -n "$lock" ]; then
+        exec {fd}>&-
+    fi
+
+    if [ "$rc" -eq 0 ]; then
         echo "--- step $name: ok ---"
         return 0
-    else
-        echo "--- step $name: FAILED (exit $?) ---" >&2
-        failures=$((failures + 1))
-        return 1
     fi
+    echo "--- step $name: FAILED (exit $rc) ---" >&2
+    failures=$((failures + 1))
+    return 1
 }
 
 # 1. Inbound syncs (write to Linkding sequentially)
@@ -71,7 +112,7 @@ fi
 
 every_n="${LINKDING_SSG_EVERY_N:-2}"
 if [ "${ENABLE_LINKDING_SSG:-true}" = "true" ] && [ "$((tick % every_n))" -eq 1 -o "$every_n" -le 1 ]; then
-    run_step linkding-ssg || true
+    run_step --lock "$SSG_LOCK" "$SSG_LOCK_TIMEOUT" linkding-ssg || true
 fi
 
 # 4. Publish built sites

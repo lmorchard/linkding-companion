@@ -47,6 +47,18 @@ Run an individual tool ad-hoc:
 docker compose run --rm linkding-to-opml
 ```
 
+linkding-ssg writes into a shared output tree, so a manual run must take the
+lock the orchestrator holds while a tick renders:
+
+```sh
+flock -w 1800 ./data/orchestrator/linkding-ssg.lock \
+  docker compose run --rm linkding-ssg sync
+```
+
+The tick waits up to `LINKDING_SSG_LOCK_TIMEOUT` seconds (default 1800) for that
+lock and fails the step only if it stays held, so a long manual build delays a
+tick instead of being overwritten by one.
+
 ## Mode 2: External Cron (Without the Orchestrator)
 
 If you prefer host cron or systemd timers over giving an orchestrator container access to `/var/run/docker.sock`, skip `docker compose up -d` and drive the one-shot jobs directly against your Linkding instance:
@@ -54,7 +66,7 @@ If you prefer host cron or systemd timers over giving an orchestrator container 
 ```cron
 15 * * * * cd /path/to/linkding-companion && docker compose run --rm github-stars-linkding-sync
 20 * * * * cd /path/to/linkding-companion && docker compose run --rm printables-linkding-sync
-25 */2 * * * cd /path/to/linkding-companion && docker compose run --rm linkding-ssg
+25 */2 * * * cd /path/to/linkding-companion && flock -w 1800 ./data/orchestrator/linkding-ssg.lock docker compose run --rm linkding-ssg
 45 * * * * cd /path/to/linkding-companion && docker compose run --rm linkding-wishlist-ssg
 53 * * * * cd /path/to/linkding-companion && docker compose run --rm tools-ssg
 55 * * * * cd /path/to/linkding-companion && docker compose run --rm linkding-to-opml
