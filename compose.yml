@@ -193,6 +193,7 @@ services:
       LINKDING_SITE_TITLE: ${LINKDING_SITE_TITLE:-Bookmarks}
       LINKDING_ASSET_DIRS: ${LINKDING_ASSET_DIRS:-}
       LINKDING_SHARED_ONLY: ${LINKDING_SHARED_ONLY:-true}
+      LINKDING_DOWNLOAD_ASSETS: ${LINKDING_DOWNLOAD_ASSETS:-false}
     volumes:
       - ${DATA_DIR:-./data}/linkding-ssg:/data
       - ${OUT_DIR:-./out}/links.lmorchard.com:/out
