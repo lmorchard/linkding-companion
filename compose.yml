@@ -5,6 +5,10 @@ services:
     pull_policy: missing
     container_name: linkding-orchestrator
     restart: unless-stopped
+    # crond is PID 1 and never reaps orphans, so every tick that leaves a child
+    # behind (the ssg step short-lived flock waiter, for one) stranded a zombie
+    # until the pids limit. docker-init reaps them.
+    init: true
     environment:
       COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-linkding-companion}
       HOST_STACK_DIR: ${HOST_STACK_DIR:?Set HOST_STACK_DIR to the host path of this stack (e.g. $PWD)}
