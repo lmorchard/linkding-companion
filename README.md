@@ -47,17 +47,18 @@ Run an individual tool ad-hoc:
 docker compose run --rm linkding-to-opml
 ```
 
-linkding-ssg writes into a shared output tree, so a manual run must take the
-lock the orchestrator holds while a tick renders:
+Concurrent linkding-ssg runs would render into the same output tree, so the
+image holds a `flock` in its data volume (`/data/.linkding-ssg.lock`) for the
+life of the process; another run waits up to `LINKDING_SSG_LOCK_TIMEOUT` seconds
+(default 1800) and exits 75 if it never gets it. Set `LINKDING_SSG_LOCK_FILE` to
+move the lock, or to an empty value to skip locking. The orchestrator adds its
+own read-mostly lock at `data/orchestrator/linkding-ssg.lock` so a busy build
+fails the step fast instead of starting a container that waits:
 
 ```sh
 flock -w 1800 ./data/orchestrator/linkding-ssg.lock \
   docker compose run --rm linkding-ssg sync
 ```
-
-The tick waits up to `LINKDING_SSG_LOCK_TIMEOUT` seconds (default 1800) for that
-lock and fails the step only if it stays held, so a long manual build delays a
-tick instead of being overwritten by one.
 
 ## Mode 2: External Cron (Without the Orchestrator)
 

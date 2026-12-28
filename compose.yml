@@ -189,9 +189,11 @@ services:
     build: ${LINKDING_SSG_CONTEXT:-../linkding-ssg}
     image: ${LINKDING_SSG_IMAGE:-ghcr.io/lmorchard/linkding-ssg:latest}
     pull_policy: missing
-    # The orchestrator holds data/orchestrator/linkding-ssg.lock while a tick
-    # renders, so a manual run must take the same lock or the two builds write
-    # /out at once:
+    # The image locks itself for its lifetime (LINKDING_SSG_LOCK_FILE, default
+    # /data/.linkding-ssg.lock in the shared data volume), so a manual run and a
+    # tick serialize even without help. The orchestrator also holds
+    # data/orchestrator/linkding-ssg.lock so a busy build fails the step fast
+    # instead of starting a container that then waits.
     #   flock -w 1800 ./data/orchestrator/linkding-ssg.lock \
     #     docker compose run --rm linkding-ssg sync
     environment:
