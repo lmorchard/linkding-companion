@@ -224,6 +224,9 @@ services:
       - ${OUT_DIR:-./out}:/out:ro
       - ${KEYS_DIR:-./keys}:/keys:ro
       - ${PUBLISH_CONFIG:-./sites.yaml}:/config/sites.yaml:ro
+      # Writable, so concurrent publishes serialize on /state/publish.lock:
+      # a scheduled tick and a manual run cannot rsync the same tree at once.
+      - ${DATA_DIR:-./data}/orchestrator:/state
 
   linkding-to-lemmy:
     profiles: ["jobs"]

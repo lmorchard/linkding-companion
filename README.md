@@ -60,6 +60,17 @@ flock -w 1800 ./data/orchestrator/linkding-ssg.lock \
   docker compose run --rm linkding-ssg sync
 ```
 
+A publish rsyncs `/out/<site>` to its remote host, so two at once would fight
+over the same tree. `outpost-publish --lock` serializes them on
+`data/orchestrator/publish.lock`, which the orchestrator passes for every tick;
+a manual publish takes the same lock and waits up to `PUBLISH_LOCK_WAIT`
+(default `30m`):
+
+```sh
+docker compose run --rm outpost-publish publish links.lmorchard.com \
+  --lock /state/publish.lock --lock-wait 30m
+```
+
 ## Mode 2: External Cron (Without the Orchestrator)
 
 If you prefer host cron or systemd timers over giving an orchestrator container access to `/var/run/docker.sock`, skip `docker compose up -d` and drive the one-shot jobs directly against your Linkding instance:

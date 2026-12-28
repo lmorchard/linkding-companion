@@ -13,6 +13,12 @@ COUNTER_FILE="$STATE_DIR/tick-count"
 SSG_LOCK="$STATE_DIR/linkding-ssg.lock"
 SSG_LOCK_TIMEOUT="${LINKDING_SSG_LOCK_TIMEOUT:-1800}"
 
+# outpost-publish holds this lock for a whole publish, so a tick and a manual
+# rsync cannot rewrite the same remote tree at once. Both are containers, so the
+# path is the one they share through <stack>/data/orchestrator.
+PUBLISH_LOCK="$STATE_DIR/publish.lock"
+PUBLISH_LOCK_WAIT="${PUBLISH_LOCK_WAIT:-30m}"
+
 mkdir -p "$STATE_DIR"
 tick=0
 if [ -f "$COUNTER_FILE" ]; then
@@ -117,7 +123,8 @@ fi
 
 # 4. Publish built sites
 if [ "${ENABLE_PUBLISH:-false}" = "true" ]; then
-    run_step outpost-publish publish --all --verbose || true
+    run_step outpost-publish publish --all --verbose \
+        --lock "$PUBLISH_LOCK" --lock-wait "$PUBLISH_LOCK_WAIT" || true
 fi
 
 # 5. Social/forum syndication (reads Linkding + blog RSS; runs after site publish)
